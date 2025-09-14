@@ -1,0 +1,28 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: monitoring-config
+  namespace: desafio-api
+data:
+  check-status.sh: |
+    #!/bin/bash
+    echo "=== Status dos Pods ==="
+    kubectl get pods -n desafio-api
+    kubectl get pods -n desafio-db
+    
+    echo -e "\n=== Status dos Services ==="
+    kubectl get svc -n desafio-api
+    kubectl get svc -n desafio-db
+    
+    echo -e "\n=== Status do HPA ==="
+    kubectl get hpa -n desafio-api
+    
+    echo -e "\n=== Métricas dos Pods ==="
+    kubectl top pods -n desafio-api
+    kubectl top pods -n desafio-db
+    
+    echo -e "\n=== Logs da API (últimas 10 linhas) ==="
+    kubectl logs -n desafio-api deployment/api-deployment --tail=10
+    
+    echo -e "\n=== Health Check da API ==="
+    kubectl exec -n desafio-api deployment/api-deployment -- curl -s http://localhost:3000/status
